@@ -1,7 +1,7 @@
-const CACHE_NAME = 'domino-master-v1';
+const CACHE_NAME = 'domino-master-v3';
 
 // Forzar URLs con HTTP
-const BASE_URL = 'http://frm.noip.me/desarrollo/';
+const BASE_URL = 'http://frm.noip.me/multigrupos/';
 
 const urlsToCache = [
   BASE_URL,
