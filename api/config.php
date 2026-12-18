@@ -5,8 +5,8 @@
 
 $host = 'multigrupos';
 $dbname = 'multigrupos';
-$username = 'domino_app';
-$password = 'domino_pwd';
+$username = 'XXXXXX';
+$password = 'XXXXXX';
 
 date_default_timezone_set('America/Mexico_City');
 
@@ -44,10 +44,10 @@ $__mailConfig = [
     'host'      => 'smtp.gmail.com',
     'port'      => 587,
     'auth'      => true,
-    'user'      => 'domino.cazaypesca@gmail.com',
-    'pass'      => 'omgw rblr fzsx wele', // ⚠️ App Password de Gmail
+    'user'      => 'xxxxx@gmail.com',
+    'pass'      => 'xxxx xxxx xxxx xxxx', // ⚠️ App Password de Gmail
     'secure'    => 'tls',
-    'from'      => 'domino.cazaypesca@gmail.com',
+    'from'      => 'xxxxx@gmail.com',
     'from_name' => 'Domino Master 9.3',
 ];
 
