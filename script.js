@@ -146,7 +146,6 @@ async function iniciarSesion() {
             jugadorActual = res.usuario.jugador;
             esAdmin = res.usuario.rol === 'admin';
 
-            // 👇 Si el backend pide cambio obligatorio, mostramos pantalla
             if (res.usuario.debe_cambiar_password) {
                 mostrarPantallaCambioObligatorio();
                 showMessage('info', 'Debes cambiar tu contraseña antes de continuar');
@@ -196,17 +195,19 @@ function actualizarCabeceraGrupo() {
 
 function aplicarPermisosPorRol() {
     const esAdministrador = (usuarioActual && usuarioActual.rol === 'admin');
-    const adminOnlyElements = ['tab-edit', 'tab-sett', 'btn-nuevo-jugador', 'btn-recalcular-estadisticas', 'btn-reset-history', 'btn-export-ranking', 'btn-export-history', 'btn-export-parejas', 'btn-limpiar-partidas'];
-    
+    const adminOnlyElements = [
+        'tab-edit', 'tab-sett', 'tab-grupo',
+        'btn-nuevo-jugador', 'btn-recalcular-estadisticas',
+        'btn-reset-history', 'btn-export-ranking',
+        'btn-export-history', 'btn-export-parejas', 'btn-limpiar-partidas'
+    ];
+
     const btnFinalizarDia = document.getElementById('btn-finalizar-dia');
     if (btnFinalizarDia) btnFinalizarDia.style.display = esAdministrador ? 'flex' : 'none';
-    
-    const btnAdminGrupo = document.querySelector('.btn-header.primary');
-    if (btnAdminGrupo) btnAdminGrupo.style.display = esAdministrador ? 'flex' : 'none';
-    
+
     const tabPerfil = document.getElementById('tab-perfil');
     if (tabPerfil) tabPerfil.style.display = 'flex';
-    
+
     if (esAdministrador) {
         adminOnlyElements.forEach(id => {
             const el = document.getElementById(id);
@@ -218,7 +219,9 @@ function aplicarPermisosPorRol() {
             if (el) el.style.display = 'none';
         });
         const currentTab = document.querySelector('.tab-content[style="display: block"]')?.id;
-        if (currentTab === 'view-edit' || currentTab === 'view-sett') showTab('play');
+        if (currentTab === 'view-edit' || currentTab === 'view-sett' || currentTab === 'view-grupo') {
+            showTab('play');
+        }
     }
 }
 
@@ -322,7 +325,6 @@ async function solicitarRecuperacion() {
     }
 }
 
-// ---- Cambio obligatorio tras reset ----
 function mostrarPantallaCambioObligatorio() {
     document.getElementById('screen-login').style.display = 'none';
     document.getElementById('screen-setup').style.display = 'none';
@@ -378,45 +380,73 @@ async function guardarPasswordObligatorio() {
 }
 
 // ============================================
-// ADMIN GRUPO / USUARIOS
+// ADMIN GRUPO (ahora en tab)
 // ============================================
 
-function abrirAdminGrupo() {
+function cargarDatosGrupo() {
     if (!grupoActual) return;
-    grupoEnEdicion = grupoActual;
-    document.getElementById('admin-grupo-nombre').value = grupoActual.nombre;
-    document.getElementById('admin-grupo-desc').value = grupoActual.descripcion || '';
-    const logoPreview = document.getElementById('admin-grupo-logo-preview');
-    logoPreview.innerHTML = grupoActual.logo ? `<img src="${grupoActual.logo}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">` : '🁠';
-    document.getElementById('admin-grupo-overlay').style.display = 'flex';
-}
+    document.getElementById('grupo-nombre-input').value = grupoActual.nombre || '';
+    document.getElementById('grupo-desc-input').value = grupoActual.descripcion || '';
+    document.getElementById('grupo-lid-input').value = grupoActual.lid_group_wa || '';
 
-function cerrarAdminGrupo() {
-    document.getElementById('admin-grupo-overlay').style.display = 'none';
-    grupoEnEdicion = null;
-    if (modalUsuarios) { modalUsuarios.remove(); modalUsuarios = null; }
+    const logoPreview = document.getElementById('grupo-logo-preview');
+    if (grupoActual.logo) {
+        logoPreview.innerHTML = `<img src="${grupoActual.logo}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+    } else {
+        logoPreview.innerHTML = '🁠';
+    }
+
+    document.getElementById('grupo-message').textContent = '';
 }
 
 async function guardarCambiosGrupo() {
-    const nuevoNombre = document.getElementById('admin-grupo-nombre').value.trim();
-    const nuevaDesc = document.getElementById('admin-grupo-desc').value.trim();
-    if (!nuevoNombre) { showMessage('error', 'El nombre del grupo es requerido'); return; }
-    
+    const nuevoNombre = document.getElementById('grupo-nombre-input').value.trim();
+    const nuevaDesc = document.getElementById('grupo-desc-input').value.trim();
+    const nuevoLid = document.getElementById('grupo-lid-input').value.trim();
+    const msgDiv = document.getElementById('grupo-message');
+
+    if (!nuevoNombre) {
+        msgDiv.style.color = 'var(--danger)';
+        msgDiv.textContent = '❌ El nombre del grupo es requerido';
+        return;
+    }
+
     let logoUrl = grupoActual.logo || '';
-    const logoInput = document.getElementById('admin-grupo-logo-input');
-    if (logoInput.files && logoInput.files[0]) logoUrl = await convertirImagenABase64(logoInput.files[0]);
-    
+    const logoInput = document.getElementById('grupo-logo-input');
+    if (logoInput.files && logoInput.files[0]) {
+        logoUrl = await convertirImagenABase64(logoInput.files[0]);
+    }
+
     showLoading(true);
     try {
-        const res = await apiRequest('actualizar_grupo.php', 'POST', { id: grupoActual.id, nombre: nuevoNombre, descripcion: nuevaDesc, logo_url: logoUrl });
+        const res = await apiRequest('actualizar_grupo.php', 'POST', {
+            id: grupoActual.id,
+            nombre: nuevoNombre,
+            descripcion: nuevaDesc,
+            logo_url: logoUrl,
+            lid_group_wa: nuevoLid
+        });
+
         if (res.success) {
-            grupoActual.nombre = nuevoNombre; grupoActual.descripcion = nuevaDesc; grupoActual.logo = logoUrl;
+            grupoActual.nombre = nuevoNombre;
+            grupoActual.descripcion = nuevaDesc;
+            grupoActual.logo = logoUrl;
+            grupoActual.lid_group_wa = nuevoLid;
+
             actualizarCabeceraGrupo();
-            showMessage('success', 'Grupo actualizado');
-            cerrarAdminGrupo();
-        } else showMessage('error', res.error || 'Error al actualizar');
-    } catch (error) { showMessage('error', 'Error de conexión'); }
-    finally { showLoading(false); }
+            msgDiv.style.color = 'var(--success)';
+            msgDiv.textContent = '✅ Grupo actualizado correctamente';
+            setTimeout(() => { msgDiv.textContent = ''; }, 3000);
+        } else {
+            msgDiv.style.color = 'var(--danger)';
+            msgDiv.textContent = '❌ ' + (res.error || 'Error al actualizar');
+        }
+    } catch (error) {
+        msgDiv.style.color = 'var(--danger)';
+        msgDiv.textContent = '❌ Error de conexión';
+    } finally {
+        showLoading(false);
+    }
 }
 
 async function eliminarGrupo() {
@@ -425,11 +455,44 @@ async function eliminarGrupo() {
     showLoading(true);
     try {
         const res = await apiRequest('eliminar_grupo.php', 'POST', { id: grupoActual.id });
-        if (res.success) { showMessage('success', 'Grupo eliminado'); cerrarAdminGrupo(); cerrarSesion(); }
-        else showMessage('error', res.error || 'Error al eliminar grupo');
-    } catch (error) { showMessage('error', 'Error de conexión'); }
-    finally { showLoading(false); }
+        if (res.success) {
+            showMessage('success', 'Grupo eliminado');
+            cerrarSesion();
+        } else {
+            showMessage('error', res.error || 'Error al eliminar grupo');
+        }
+    } catch (error) {
+        showMessage('error', 'Error de conexión');
+    } finally {
+        showLoading(false);
+    }
 }
+
+document.getElementById('grupo-logo-input').onchange = function(e) {
+    const file = e.target.files[0];
+    if (file && file.type.match('image.*')) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            document.getElementById('grupo-logo-preview').innerHTML = `<img src="${ev.target.result}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+document.getElementById('registro-logo-input').onchange = function(e) {
+    const file = e.target.files[0];
+    if (file && file.type.match('image.*')) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            document.getElementById('registro-logo-preview').innerHTML = `<img src="${ev.target.result}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+// ============================================
+// ADMIN USUARIOS
+// ============================================
 
 async function abrirAdminUsuarios() {
     if (!grupoActual) return;
@@ -553,28 +616,6 @@ async function eliminarUsuario(usuarioId) {
     } catch (error) { showMessage('error', 'Error de conexión'); }
     finally { showLoading(false); }
 }
-
-document.getElementById('admin-grupo-logo-input').onchange = function(e) {
-    const file = e.target.files[0];
-    if (file && file.type.match('image.*')) {
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-            document.getElementById('admin-grupo-logo-preview').innerHTML = `<img src="${ev.target.result}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
-        };
-        reader.readAsDataURL(file);
-    }
-};
-
-document.getElementById('registro-logo-input').onchange = function(e) {
-    const file = e.target.files[0];
-    if (file && file.type.match('image.*')) {
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-            document.getElementById('registro-logo-preview').innerHTML = `<img src="${ev.target.result}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
-        };
-        reader.readAsDataURL(file);
-    }
-};
 
 // ============================================
 // API PARTIDAS
@@ -1312,14 +1353,19 @@ async function abandonarRonda() {
 // ============================================
 
 function showTab(t) {
-    if ((t === 'edit' || t === 'sett') && usuarioActual && usuarioActual.rol !== 'admin') { showMessage('error', 'Sin permiso'); return; }
+    if ((t === 'edit' || t === 'sett' || t === 'grupo') && usuarioActual && usuarioActual.rol !== 'admin') {
+        showMessage('error', 'Sin permiso');
+        return;
+    }
     document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
     document.getElementById('view-'+t).style.display = 'block';
-    document.querySelectorAll('.btn-tab').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes(t)));
+    document.querySelectorAll('.btn-tab').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes(`'${t}'`)));
+
     if (t === 'stats') { renderStats(); loadParejasStats(); }
     if (t === 'hist') { renderHistory(); }
     if (t === 'rank') { renderRanking(); }
     if (t === 'perfil') { cargarPerfil(); }
+    if (t === 'grupo') { cargarDatosGrupo(); }
 }
 
 function createSelectors() {
@@ -1809,7 +1855,6 @@ async function init() {
             jugadorActual = res.usuario.jugador;
             esAdmin = res.usuario.rol === 'admin';
 
-            // 👇 Si el backend pide cambio obligatorio, mostramos pantalla
             if (res.usuario.debe_cambiar_password) {
                 mostrarPantallaCambioObligatorio();
                 return;
