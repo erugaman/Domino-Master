@@ -28,6 +28,7 @@ try {
             g.nombre as grupo_nombre,
             g.descripcion as grupo_descripcion,
             g.logo_url as grupo_logo,
+            g.lid_group_wa as grupo_lid_wa,
             j.nombre as jugador_nombre,
             j.email as jugador_email,
             j.img as jugador_img
@@ -71,10 +72,11 @@ try {
             'rol'                   => $usuario['rol'],
             'debe_cambiar_password' => (bool)$usuario['debe_cambiar_password'],
             'grupo' => [
-                'id'          => (int)$usuario['grupo_id'],
-                'nombre'      => htmlspecialchars($usuario['grupo_nombre'], ENT_QUOTES, 'UTF-8'),
-                'descripcion' => htmlspecialchars($usuario['grupo_descripcion'] ?? '', ENT_QUOTES, 'UTF-8'),
-                'logo'        => $usuario['grupo_logo']
+                'id'           => (int)$usuario['grupo_id'],
+                'nombre'       => htmlspecialchars($usuario['grupo_nombre'], ENT_QUOTES, 'UTF-8'),
+                'descripcion'  => htmlspecialchars($usuario['grupo_descripcion'] ?? '', ENT_QUOTES, 'UTF-8'),
+                'logo'         => $usuario['grupo_logo'],
+                'lid_group_wa' => $usuario['grupo_lid_wa'] ?? ''
             ],
             'jugador' => [
                 'id'     => (int)$usuario['jugador_id'],
