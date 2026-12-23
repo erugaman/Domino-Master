@@ -1,6 +1,6 @@
 <?php
-// actualizar_grupo.php
-header('Content-Type: application/json');
+// api/actualizar_grupo.php
+header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
@@ -11,57 +11,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once __DIR__ . '/config.php';
-require_once 'auth.php';
-require_once 'validate_image.php';
+session_start();
 
-// Verificar autenticación y permisos de administrador
-$grupoId = verificarAutenticacion();
-if (!$grupoId) {
+function jsonOut($data, $code = 200) {
+    http_response_code($code);
+    echo json_encode($data);
     exit;
 }
 
-$esAdmin = verificarAdmin($pdo);
-if (!$esAdmin) {
-    exit;
+if (empty($_SESSION['usuario_id']) || ($_SESSION['rol'] ?? '') !== 'admin') {
+    jsonOut(['success' => false, 'error' => 'No autorizado'], 403);
 }
 
 $data = json_decode(file_get_contents('php://input'), true);
+if (!$data) jsonOut(['success' => false, 'error' => 'Datos inválidos'], 400);
 
-if (!$data || empty($data['id']) || empty($data['nombre'])) {
-    echo json_encode(['success' => false, 'error' => 'Datos incompletos']);
-    exit;
+$grupoId      = (int)($data['id'] ?? 0);
+$nombre       = trim($data['nombre'] ?? '');
+$descripcion  = trim($data['descripcion'] ?? '');
+$logoUrl      = $data['logo_url'] ?? '';
+$lidGroupWa   = trim($data['lid_group_wa'] ?? '');
+
+if (!$grupoId || $nombre === '') {
+    jsonOut(['success' => false, 'error' => 'ID y nombre son requeridos']);
 }
 
-// Verificar que el grupo pertenece al usuario
-if ($data['id'] != $grupoId) {
-    echo json_encode(['success' => false, 'error' => 'No tienes permiso para modificar este grupo']);
-    exit;
+// Verificar que el grupo pertenece a la sesión
+$grupoSesion = (int)($_SESSION['grupo_id'] ?? 0);
+if ($grupoId !== $grupoSesion) {
+    jsonOut(['success' => false, 'error' => 'No puedes editar otro grupo'], 403);
 }
 
 try {
-    $logoUrl = null;
-    if (!empty($data['logo_url'])) {
-        $validacion = validarImagenBase64($data['logo_url'], 5242880);
-        if (!$validacion['valid']) {
-            echo json_encode(['success' => false, 'error' => $validacion['error']]);
-            exit;
-        }
-        $logoUrl = optimizarImagen($data['logo_url'], 200, 75);
-    }
-    
-    if ($logoUrl !== null) {
-        $stmt = $pdo->prepare("UPDATE grupos SET nombre = ?, descripcion = ?, logo_url = ? WHERE id = ?");
-        $stmt->execute([$data['nombre'], $data['descripcion'] ?? '', $logoUrl, $data['id']]);
-    } else {
-        $stmt = $pdo->prepare("UPDATE grupos SET nombre = ?, descripcion = ? WHERE id = ?");
-        $stmt->execute([$data['nombre'], $data['descripcion'] ?? '', $data['id']]);
-    }
-    
-    echo json_encode(['success' => true, 'message' => 'Grupo actualizado correctamente']);
-    
-} catch(Exception $e) {
+    $stmt = $pdo->prepare("
+        UPDATE grupos
+        SET nombre = :nombre,
+            descripcion = :descripcion,
+            logo_url = :logo,
+            lid_group_wa = :lid
+        WHERE id = :id
+    ");
+    $stmt->execute([
+        ':nombre'      => $nombre,
+        ':descripcion' => $descripcion,
+        ':logo'        => $logoUrl,
+        ':lid'         => $lidGroupWa,
+        ':id'          => $grupoId
+    ]);
+
+    jsonOut([
+        'success' => true,
+        'message' => 'Grupo actualizado correctamente'
+    ]);
+
+} catch (Exception $e) {
     error_log("Error en actualizar_grupo.php: " . $e->getMessage());
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Error al actualizar el grupo']);
+    jsonOut(['success' => false, 'error' => 'Error interno del servidor'], 500);
 }
-?>
