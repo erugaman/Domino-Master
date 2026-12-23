@@ -8,7 +8,7 @@
    <link rel="stylesheet" href="style.css">
    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-   
+
    <!-- PWA Meta Tags -->
    <link rel="manifest" href="/desarrollo/manifest.json">
    <meta name="apple-mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@
 <div id="screen-registro-grupo" style="display:none;" class="container">
     <div class="card">
         <h3 style="color:var(--gold); text-align:center; margin-bottom: 12px; font-size: 16px;">📝 Crear Nuevo Grupo</h3>
-        
+
         <div style="margin-bottom: 10px;">
             <label style="color:var(--gray); font-size: 10px;">Logo del Grupo</label>
             <div style="display:flex; gap:8px; align-items:center; margin-top: 5px;">
@@ -95,41 +95,41 @@
                 <input type="file" id="registro-logo-input" style="display:none" accept="image/*">
             </div>
         </div>
-        
+
         <div class="editor-field">
             <label>Nombre del Grupo *</label>
             <input type="text" id="registro-grupo-nombre" placeholder="Ej: Los Amigos">
         </div>
-        
+
         <div class="editor-field">
             <label>Descripción</label>
             <textarea id="registro-grupo-desc" placeholder="Descripción del grupo"></textarea>
         </div>
-        
+
         <hr style="border-color:#333; margin: 10px 0;">
-        
+
         <h4 style="color:var(--gold); margin-bottom: 10px; font-size: 13px;">👤 Administrador del Grupo</h4>
-        
+
         <div class="editor-field">
             <label>Nombre Completo *</label>
             <input type="text" id="registro-admin-nombre" placeholder="Ej: Juan Pérez">
         </div>
-        
+
         <div class="editor-field">
             <label>Email</label>
             <input type="email" id="registro-admin-email" placeholder="correo@ejemplo.com">
         </div>
-        
+
         <div class="editor-field">
             <label>Usuario para ingresar *</label>
             <input type="text" id="registro-username" placeholder="Ej: juan.perez">
         </div>
-        
+
         <div class="editor-field">
             <label>Contraseña *</label>
             <input type="password" id="registro-password" placeholder="Mínimo 4 caracteres">
         </div>
-        
+
         <div style="display:flex; gap:8px; margin-top: 12px;">
             <button onclick="volverALogin()" style="flex:1; background:#444; padding:10px; border-radius:8px;">Cancelar</button>
             <button onclick="registrarNuevoGrupo()" style="flex:2; background:var(--success); padding:10px; border-radius:8px;">Crear Grupo</button>
@@ -150,7 +150,6 @@
             </div>
             <div style="display: flex; gap: 6px;">
                 <button id="btn-finalizar-dia" class="btn-header warning" onclick="finalizarDia()" style="display: none;">📅 Finalizar Día</button>
-                <button id="btn-admin-grupo" class="btn-header primary" onclick="abrirAdminGrupo()">🗃️ Grupo</button>
                 <button class="btn-header" onclick="cerrarSesion()">🚪 Salir</button>
             </div>
         </div>
@@ -163,9 +162,10 @@
                 <button class="btn-tab" onclick="showTab('hist')">📜 HIST</button>
                 <button class="btn-tab" id="tab-perfil" onclick="showTab('perfil')">👤 MI PERFIL</button>
                 <button class="btn-tab" id="tab-edit" onclick="showTab('edit')">👥 JUGS</button>
+                <button class="btn-tab" id="tab-grupo" onclick="showTab('grupo')">🗃️ GRUPO</button>
                 <button class="btn-tab" id="tab-sett" onclick="showTab('sett')">⚙️ CONF</button>
             </div>
-            
+
             <div id="view-play" class="tab-content">
                 <select id="round-type" onchange="createSelectors()">
                     <option value="4">Ronda de 4 (3 Juegos)</option>
@@ -178,10 +178,10 @@
             </div>
 
             <div id="view-rank" class="tab-content" style="display:none"><div id="rank-body"></div></div>
-            
+
             <div id="view-stats" class="tab-content" style="display:none">
                 <div id="parejas-selector-anio" style="margin-bottom: 15px; text-align: center;"></div>
-                
+
                 <div class="card" style="padding: 0; background: transparent;">
                     <div class="chart-container">
                         <canvas id="chartRayas"></canvas>
@@ -215,14 +215,14 @@
                     <div id="tabla-parejas" style="max-height:300px; overflow-y:auto; overflow-x:auto;"><div style="text-align:center; color:var(--gray); padding:12px;">Cargando...</div></div>
                 </div>
             </div>
-            
+
             <div id="view-hist" class="tab-content" style="display:none"><div id="history-list"></div></div>
-            
+
             <div id="view-edit" class="tab-content" style="display:none">
                 <div id="player-list"></div>
                 <button id="btn-nuevo-jugador" onclick="openEditor()" style="background:var(--primary); color:#fff; width:100%; padding:10px; border-radius:8px; font-size:13px; margin-top:10px; font-weight:600;">+ Nuevo Jugador</button>
             </div>
-            
+
             <!-- Pestaña Mi Perfil -->
             <div id="view-perfil" class="tab-content" style="display:none">
                 <div class="card">
@@ -232,7 +232,51 @@
                     </div>
                 </div>
             </div>
-            
+
+            <!-- Pestaña GRUPO -->
+            <div id="view-grupo" class="tab-content" style="display:none">
+                <div class="card">
+                    <h3 style="color:var(--gold); margin-bottom: 12px; text-align:center; font-size: 16px;">🗃️ Administrar Grupo</h3>
+
+                    <div class="editor-field">
+                        <label>Nombre del Grupo</label>
+                        <input type="text" id="grupo-nombre-input" placeholder="Nombre del grupo">
+                    </div>
+
+                    <div class="editor-field">
+                        <label>Descripción</label>
+                        <textarea id="grupo-desc-input" placeholder="Descripción del grupo"></textarea>
+                    </div>
+
+                    <div class="editor-field">
+                        <label>Logo del Grupo</label>
+                        <div style="display:flex; gap:8px; align-items:center; margin-top: 5px;">
+                            <div id="grupo-logo-preview" style="width:48px; height:48px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:22px;">🁠</div>
+                            <button onclick="document.getElementById('grupo-logo-input').click()" style="background:var(--primary); padding:6px 10px; border-radius:8px; font-size:11px;">Cambiar Logo</button>
+                            <input type="file" id="grupo-logo-input" style="display:none" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="editor-field">
+                        <label>📱 WhatsApp Grupo (lid_group_wa)</label>
+                        <input type="text" id="grupo-lid-input" placeholder="Ej: 5214422263002@c.us" autocomplete="off">
+                        <small style="color:var(--gray); font-size:10px; display:block; margin-top:4px;">
+                            Formato: código país + número + @c.us (ej. 5214422263002@c.us).
+                            Se usa para enviar el ranking por WhatsApp.
+                        </small>
+                    </div>
+
+                    <button onclick="abrirAdminUsuarios()" style="background:var(--primary); color:#fff; width:100%; padding:10px; border-radius:8px; margin: 10px 0; font-weight:600;">👥 Administrar Usuarios</button>
+
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <button onclick="guardarCambiosGrupo()" style="flex:2; background:var(--success); color:#000; padding:10px; border-radius:8px; font-weight:600;">💾 Guardar Cambios</button>
+                        <button onclick="eliminarGrupo()" style="flex:1; background:var(--danger); color:#fff; padding:10px; border-radius:8px; font-weight:600;">🗑️ Eliminar</button>
+                    </div>
+
+                    <div id="grupo-message" style="font-size:11px; margin-top:10px; min-height:16px;"></div>
+                </div>
+            </div>
+
             <div id="view-sett" class="tab-content" style="display:none">
                 <div class="export-section">
                     <button id="btn-export-ranking" class="btn-export" onclick="exportRankingCSV()">📥 Exportar Ranking</button>
@@ -280,8 +324,8 @@
             </div>
             <button id="btn-next" onclick="registrarJuego()" style="display:none; width:100%; padding:12px; margin-top:10px; background:var(--success); color:#000; font-weight:600;">REGISTRAR JUEGO</button>
             <button onclick="abandonarRonda()" style="width:100%; margin-top:10px; color:var(--danger); background:none; border: 1px solid var(--danger); padding: 10px;  border-radius: 10px; font-weight:500; cursor: pointer;">
-			🚪 ABANDONAR
-			</button>
+                🚪 ABANDONAR
+            </button>
         </div>
     </div>
 </div>
@@ -314,49 +358,49 @@
     <div class="overlay-container">
         <div class="editor-card card">
             <div class="editor-title" style="text-align:center; font-size:16px; color:var(--gold); margin-bottom:12px;">✏️ Editar Jugador</div>
-            
+
             <div class="editor-photo-container" onclick="document.getElementById('file-input').click()">
                 <img id="edit-img-preview" src="" alt="Foto de perfil">
                 <div class="editor-photo-overlay">📷 Cambiar foto</div>
             </div>
-            
+
             <div class="image-info" id="image-info">
                 <span class="image-size">0 KB</span> - Haz clic para seleccionar imagen (máx 5MB)
             </div>
-            
+
             <div class="upload-progress" id="upload-progress" style="display:none; height:2px; background:#2c2c2e; border-radius:2px; margin-top:6px;">
                 <div class="progress-bar" id="progress-bar" style="height:100%; background:var(--success); width:0%;"></div>
             </div>
-            
+
             <input type="file" id="file-input" style="display:none" accept="image/jpeg,image/png,image/gif,image/webp">
-            
+
             <div class="editor-field">
                 <label>Nombre</label>
                 <input type="text" id="edit-name" placeholder="Ej: Juan Pérez">
             </div>
-            
+
             <div class="editor-field">
                 <label>Email</label>
                 <input type="email" id="edit-email" placeholder="correo@ejemplo.com">
             </div>
-            
+
             <div class="editor-field">
                 <label>Teléfono</label>
                 <input type="tel" id="edit-phone" placeholder="+52 555 123 4567">
             </div>
-            
+
             <div class="editor-field">
                 <label>Fecha de Nacimiento</label>
                 <input type="date" id="edit-bday">
             </div>
-            
+
             <div class="editor-buttons">
                 <div onclick="closeEditor()" class="editor-btn-cancel">Cancelar</div>
                 <div onclick="savePlayer()" class="editor-btn-save">💾 Guardar</div>
             </div>
-            
+
             <div id="btn-delete-player" onclick="deletePlayer()" class="editor-btn-delete">🗑️ Eliminar Jugador</div>
-            
+
             <div id="cambiar-password-section" style="display:none; margin-top: 12px; padding-top: 10px; border-top: 1px solid #333;">
                 <h4 style="color:var(--gold); margin-bottom: 8px; font-size:12px;">🔐 Cambiar Contraseña</h4>
                 <div class="editor-field">
@@ -374,44 +418,6 @@
     </div>
 </div>
 
-<!-- Overlay de administración de grupo -->
-<div id="admin-grupo-overlay" class="overlay">
-    <div class="overlay-container">
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h3 style="color:var(--gold); margin:0; font-size:15px;">⚙️ Administrar Grupo</h3>
-                <button onclick="cerrarAdminGrupo()" style="background:#444; color:#fff; border:none; border-radius:20px; padding:5px 12px; cursor:pointer;">✖ Cerrar</button>
-            </div>
-            
-            <div class="editor-field">
-                <label>Nombre del Grupo</label>
-                <input type="text" id="admin-grupo-nombre" placeholder="Nombre del grupo">
-            </div>
-            
-            <div class="editor-field">
-                <label>Descripción</label>
-                <textarea id="admin-grupo-desc" placeholder="Descripción del grupo"></textarea>
-            </div>
-            
-            <div class="editor-field">
-                <label>Logo del Grupo</label>
-                <div style="display:flex; gap:8px; align-items:center; margin-top: 5px;">
-                    <div id="admin-grupo-logo-preview" style="width:48px; height:48px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:22px;">🁠</div>
-                    <button onclick="document.getElementById('admin-grupo-logo-input').click()" style="background:var(--primary); padding:6px 10px; border-radius:8px;">Cambiar Logo</button>
-                    <input type="file" id="admin-grupo-logo-input" style="display:none" accept="image/*">
-                </div>
-            </div>
-            
-            <button onclick="abrirAdminUsuarios()" style="background:var(--primary); color:#fff; width:100%; padding:10px; border-radius:8px; margin: 8px 0; font-weight:600;">👥 Administrar Usuarios</button>
-            
-            <div style="display:flex; gap:8px; margin-top:8px;">
-                <button onclick="guardarCambiosGrupo()" style="flex:2; background:var(--success); color:#000; padding:10px; border-radius:8px; font-weight:600;">💾 Guardar Cambios</button>
-                <button onclick="eliminarGrupo()" style="flex:1; background:var(--danger); color:#fff; padding:10px; border-radius:8px; font-weight:600;">🗑️ Eliminar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Overlay para la gráfica de evolución del jugador -->
 <div id="player-evolution-overlay" class="overlay" style="display:none;">
     <div class="overlay-container">
@@ -420,11 +426,11 @@
                 <h3 style="color: var(--gold); margin: 0; font-size: 16px;" id="player-evolution-title">📈 Evolución</h3>
                 <button onclick="cerrarEvolucionJugador()" style="background:#444; color:#fff; border:none; border-radius:20px; padding:5px 12px; cursor:pointer;">✖ Cerrar</button>
             </div>
-            
+
             <div style="height: 300px; background: #1c1c1e; border-radius: 8px; padding: 10px;">
                 <canvas id="chart-player-evolution"></canvas>
             </div>
-            
+
             <div id="player-evolution-summary" style="margin-top: 15px; font-size: 12px; color: var(--gray); text-align: center;">
                 Cargando...
             </div>
